@@ -17,7 +17,7 @@ sys.path.insert(0, AQUI)
 from componentes import Link, documento, DOMINIO, WHATS  # noqa: E402
 import paginas  # noqa: E402
 
-ATUALIZADO = '2026-11-27'
+ATUALIZADO = '2026-11-28'
 CAMINHOS = {'inicio': '', 'nao_encontrada': '404'}
 
 ORGANIZACAO = {

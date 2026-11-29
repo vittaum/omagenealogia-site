@@ -55,12 +55,9 @@ def botao_whats(msg_chave_ou_texto, rotulo, classe='botao'):
     return f'<a class="{classe}" href="{escape(wa(msg))}" target="_blank" rel="noopener">{ICONE_CONVERSA}<span>{rotulo}</span></a>'
 
 
-def foto(L, nome, alt, legenda='Imagem ilustrativa.', classe='foto', largura=1000, altura=1000, carregar='lazy'):
-    leg = f'<figcaption>{legenda}</figcaption>' if legenda else ''
-    return (f'<figure class="{classe}"><picture>'
-            f'<source srcset="{L.asset(f"img/{nome}.webp")}" type="image/webp">'
-            f'<img src="{L.asset(f"img/{nome}.jpg")}" alt="{escape(alt)}" width="{largura}" height="{altura}" loading="{carregar}" decoding="async">'
-            f'</picture>{leg}</figure>')
+def foto(L, nome, alt, legenda='Imagem ilustrativa', classe='foto', carregar='lazy'):
+    leg = f'<figcaption class="legenda">{legenda}</figcaption>' if legenda else ''
+    return f'<figure class="{classe}">{imagem(L, nome, alt, carregar=carregar)}{leg}</figure>'
 
 
 def capsula(linha, nome):
@@ -142,13 +139,39 @@ def imagem(L, nome, alt, carregar='lazy', prioridade=False):
             f'<img src="{L.asset(f"img/{nome}.jpg")}" alt="{escape(alt)}" width="{w}" height="{h}" loading="{carregar}" decoding="async"{fp}></picture>')
 
 
+def recorte(L, nome, alt, carregar='lazy', prioridade=False, classe=''):
+    """Imagem recortada, sem fundo: WebP com transparência e PNG de reserva."""
+    try:
+        w, h = _Image.open(_os.path.join(_ASSETS, 'img', nome + '.webp')).size
+    except OSError:
+        w, h = (1000, 1000)
+    fp = ' fetchpriority="high"' if prioridade else ''
+    cl = f' class="{classe}"' if classe else ''
+    return (f'<picture{cl}><source srcset="{L.asset(f"img/{nome}.webp")}" type="image/webp">'
+            f'<img src="{L.asset(f"img/{nome}.png")}" alt="{escape(alt)}" width="{w}" height="{h}" loading="{carregar}" decoding="async"{fp}></picture>')
+
+
+ICONES = {
+    'check': '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    'pasta': '<path d="M3 6h7l2 2h9v11H3z"/><path d="M9 13.5l2 2 4-4"/>',
+    'globo': '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3.6 3.2 14.4 0 18M12 3c-3.2 3.6-3.2 14.4 0 18"/>',
+    'lupa': '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
+    'calendario': '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    'preco': '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+    'tela': '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',
+    'gente': '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.2c1.9.7 3 2.7 3 5.8"/>',
+    'seta': '<path d="M5 12h14M13 6l6 6-6 6"/>',
+}
+
+
+def ico(nome):
+    return f'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">{ICONES[nome]}</svg>'
+
+
 def heroi(L, *, titulo, variante='atlantico', topo='', abertura='', lead='', botoes='', imagem_nome=None, alt='',
-          legenda='Imagem ilustrativa', lado='', extra='', faixas_html='', classe_titulo='titulo'):
-    """Abertura de página: fundo de cor da marca, foto em duotone à direita (ou um elemento ao lado) e título em Halo."""
-    foto = ''
-    if imagem_nome:
-        leg = f'<span class="heroi__legenda">{legenda}</span>' if legenda else ''
-        foto = f'<div class="heroi__foto">{imagem(L, imagem_nome, alt, carregar="eager", prioridade=True)}{leg}</div>'
+          legenda='Imagem ilustrativa', lado='', extra='', tipo='objeto', classe_titulo='titulo', **_):
+    """Abertura das páginas internas (versão 3): fundo claro, texto à esquerda e um bloco na cor da linha à direita,
+    com a entrega (objeto), uma pessoa recortada (recorte), uma foto (foto) ou um desenho (lado)."""
     texto = [topo] if topo else []
     if abertura:
         texto.append(f'<p class="abertura">{abertura}</p>')
@@ -156,52 +179,26 @@ def heroi(L, *, titulo, variante='atlantico', topo='', abertura='', lead='', bot
     if extra:
         texto.append(extra)
     if lead:
-        texto.append(f'<p class="heroi__lead">{lead}</p>')
+        texto.append(f'<p class="abre__lead">{lead}</p>')
     if botoes:
         texto.append(f'<div class="botoes">{botoes}</div>')
-    lado_html = f'<div class="heroi__lado">{lado}</div>' if lado else ''
-    classes = ['heroi', f'heroi--{variante}']
-    if faixas_html:
-        foto = faixas_html
-        classes.append('heroi--faixas')
-    elif imagem_nome:
-        classes.append('heroi--foto')
-    elif not lado:
-        classes.append('heroi--simples')
-    return f'''<section class="{' '.join(classes)}">
-  {foto}
-  <div class="caixa">
-    <div class="heroi__texto">{''.join(texto)}</div>
-    {lado_html}
+    bloco = ''
+    if imagem_nome:
+        if tipo == 'foto':
+            midia = f'<div class="abre__foto">{imagem(L, imagem_nome, alt, carregar="eager", prioridade=True)}</div>'
+        else:
+            midia = recorte(L, imagem_nome, alt, carregar='eager', prioridade=True, classe=f'abre__{tipo}')
+        leg = f'<span class="abre__legenda">{legenda}</span>' if legenda else ''
+        bloco = f'<div class="abre__bloco abre__bloco--{tipo}">{midia}{leg}</div>'
+    elif lado:
+        bloco = f'<div class="abre__bloco abre__bloco--lado">{lado}</div>'
+    classes = f'abre abre--{variante}' + ('' if bloco else ' abre--simples')
+    return f'''<section class="{classes}">
+  <div class="caixa abre__grade">
+    <div class="abre__texto">{''.join(texto)}</div>
+    {bloco}
   </div>
 </section>'''
-
-
-PAINEIS = [
-    ('pesquisa', 'Pesquisa', 'painel-pesquisa', 'O registro que a família procura'),
-    ('documentacao', 'Documentação', 'painel-documentacao', 'Certidões conferidas e organizadas'),
-    ('memoria', 'Memória', 'painel-memoria', 'A história para guardar e presentear'),
-    ('empresas', 'Empresas', 'painel-empresas', 'A família por trás da empresa'),
-]
-
-
-FOCO_FAIXA = {'painel-documentacao': '74% 50%', 'painel-memoria': '72% 50%'}
-
-
-def faixas(L):
-    """As quatro linhas em faixas verticais, como na abertura do site antigo e na página de cores do manual."""
-    itens = []
-    for linha, nome, img, _frase in PAINEIS:
-        foco = FOCO_FAIXA.get(img, '50% 50%')
-        figura = imagem(L, img, '', carregar='eager').replace('<img ', f'<img style="object-position: {foco}" ', 1)
-        itens.append(f'<a class="faixa" href="{L(linha)}" aria-label="OMA {nome}">{figura}<span class="faixa__nome" aria-hidden="true">{nome}</span></a>')
-    return f'<div class="heroi__faixas">{"".join(itens)}</div>'
-
-
-def paineis(L):
-    itens = ''.join(f'''<a class="painel" href="{L(linha)}">{imagem(L, img, '')}<span class="painel__nome" aria-hidden="true">{nome}</span><span class="painel__rodape"><span class="painel__linha">OMA {nome}</span><span class="painel__frase">{frase}</span></span></a>'''
-                    for linha, nome, img, frase in PAINEIS)
-    return f'<div class="paineis">{itens}</div>'
 
 
 # ---------- topo e rodapé ----------
@@ -216,7 +213,7 @@ NAV = [
 LINHAS = {'pesquisa', 'documentacao', 'memoria', 'empresas'}
 
 
-def topo(L, atual):
+def topo(L, atual, escuro=False):
     itens = []
     for dest, nome in NAV:
         ativo = dest == atual or (dest == 'servicos' and atual in LINHAS)
@@ -226,13 +223,13 @@ def topo(L, atual):
              f'Vales a partir de R$ 100, pedidos até 23/12.</p><a href="{L("vale-presente")}">Ver os vales</a></div></div>') if atual != 'vale-presente' else ''
     return f'''<a class="pular" href="#conteudo">Pular para o conteúdo</a>
 {natal}
-<header class="topo">
+<header class="topo{' topo--escuro' if escuro else ''}">
   <div class="caixa topo__barra">
     {assinatura_horizontal(L)}
     <button class="abrir-menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
     <nav class="menu" id="menu" aria-label="Principal">
       <ul>{''.join(itens)}</ul>
-      {botao_whats('geral', 'WhatsApp', 'botao botao--pequeno')}
+      {botao_whats('geral', 'Fale com a gente', 'botao botao--pequeno')}
     </nav>
   </div>
 </header>'''
@@ -244,7 +241,7 @@ def rodape(L):
     <div class="rodape__grade">
       <div class="rodape__marca">
         {assinatura_horizontal(L)}
-        <p>Toda história merece ser lembrada.</p>
+        <p class="rodape__frase">Toda história merece ser lembrada.</p>
         <p class="pequeno">Pesquisa genealógica, documentos e memória de família. Atendimento online para todo o Brasil, a partir de Guarapuava (PR).</p>
       </div>
       <nav aria-label="Serviços">
@@ -279,20 +276,28 @@ def rodape(L):
     <div class="rodape__fim">
       <p>OMA Genealogia · CNPJ 59.927.680/0001-36 · Guarapuava (PR). A OMA não presta serviço jurídico.</p>
       <p><a href="{L('privacidade')}">Política de privacidade</a> · <a href="{L('vale-presente', 'regras')}">Regras do vale-presente</a></p>
-      <p>As fotos de pessoas neste site são imagens ilustrativas, com exceção do retrato de Albertina Gertrudes Stalmann. Fonte Halo Grotesk, de liccibeam (CC BY 4.0), com acentos adicionados.</p>
+      <p>As fotos de pessoas neste site são imagens ilustrativas. Fonte Halo Grotesk, de liccibeam (CC BY 4.0), com acentos adicionados.</p>
     </div>
   </div>
 </footer>'''
 
 
+def carimbo_redondo(cor='#EBCDD2', texto='ARQUIVO DE FAMÍLIA · OMA GENEALOGIA · ', uid='chamada'):
+    return f'''<svg class="carimbo" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><defs><path id="aro-{uid}" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0"/></defs>
+<g transform="rotate(-14 100 100)"><circle cx="100" cy="100" r="90" fill="none" stroke="{cor}" stroke-width="3"/><circle cx="100" cy="100" r="56" fill="none" stroke="{cor}" stroke-width="1.4"/>
+<text fill="{cor}" font-family="Roboto Mono, monospace" font-size="13" font-weight="500"><textPath href="#aro-{uid}" textLength="446" lengthAdjust="spacing">{texto}</textPath></text>
+<g transform="translate(64.1 89.5) scale(0.3)" fill="{cor}"><path d="{_d}"/></g></g></svg>'''
+
+
 def chamada_final(L, texto='Conte o que você sabe da sua família. A gente diz por onde começar.', msg='geral', rotulo='Fale com a gente no WhatsApp'):
-    return f'''<section class="secao secao--firmeza chamada" aria-label="Fale com a OMA">
-  <div class="o-gigante" aria-hidden="true" style="font-size: clamp(420px, 60vw, 760px); right: -6vw; top: -18%;">O</div>
-  <div class="caixa">
-    <p class="assinatura-frase">Toda história merece ser lembrada.</p>
-    <hr class="fio-dourado">
-    <p class="lead leitura">{texto}</p>
-    <div class="botoes">{botao_whats(msg, rotulo, 'botao botao--claro')}</div>
+    return f'''<section class="secao chamada" aria-label="Fale com a OMA">
+  <div class="caixa chamada__grade">
+    <div class="pilha pilha--larga">
+      <p class="assinatura-frase">Toda história merece ser lembrada.</p>
+      <p class="lead chamada__texto">{texto}</p>
+      <div class="botoes">{botao_whats(msg, rotulo, 'botao botao--claro')}</div>
+    </div>
+    {carimbo_redondo()}
   </div>
 </section>'''
 
@@ -330,7 +335,7 @@ def documento(L, *, caminho, titulo, descricao, corpo, atual, imagem_og='og.jpg'
 {json_ld}
 </head>
 <body>
-{topo(L, atual)}
+{topo(L, atual, escuro=(caminho == ''))}
 <main id="conteudo">
 {corpo}
 </main>

@@ -5,10 +5,10 @@ Site estático de [omagenealogia.com.br](https://omagenealogia.com.br), publicad
 ## Como está organizado
 
 - `index.html`, uma pasta por página e `404.html`. As páginas são `servicos/`, `pesquisa/`, `documentacao/`, `memoria/`, `empresas/`, `vale-presente/`, `como-funciona/`, `sobre/`, `duvidas/`, `contato/` e `privacidade/`.
-- `assets/style.css`: a identidade visual do site, com as cores, a Halo Grotesk PT nos títulos (só a primeira letra maiúscula), a Roboto no texto e os grafismos.
+- `assets/style.css`: a identidade visual do site (versão 3, de 28/11/2026): base clara com blocos de cor, cada linha na sua cor (Pesquisa, Documentação, Memória e Empresas), a Halo Grotesk PT nos títulos (só a primeira letra maiúscula), a Roboto no texto, a Roboto Mono nas etiquetas e os grafismos.
 - `assets/site.js`: o menu do celular, a faixa de Natal por data e o formulário de triagem. O formulário abre a conversa no WhatsApp e não grava nada no site.
 - `assets/fonts/`: as fontes ficam no próprio site, sem Google Fonts.
-- `assets/img/`: as fotos em duotone, a Oma e o retrato de Albertina.
+- `assets/img/`: o banco de imagens da OMA (as pessoas de hoje em cor, o passado em duotone e as entregas recortadas, em WebP com reserva em PNG ou JPG), a Oma e a assinatura de Albertina. Toda imagem de pessoa leva a legenda "Imagem ilustrativa".
 - `fonte/`: o gerador das páginas.
 
 ## Como mudar um texto
@@ -26,4 +26,4 @@ Site estático de [omagenealogia.com.br](https://omagenealogia.com.br), publicad
 
 - A fonte Halo Grotesk é de liccibeam (CC BY 4.0), com acentos do português adicionados pela OMA.
 - A Roboto e a Roboto Mono são fontes livres do Google Fonts.
-- As fotos de pessoas são imagens ilustrativas geradas por IA. A exceção é o retrato de Albertina Gertrudes Stalmann, publicado com autorização da família.
+- As fotos de pessoas são imagens ilustrativas geradas por IA.
